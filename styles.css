@@ -604,14 +604,12 @@ th {
   font-weight: 800;
 }
 
-.timeline,
-.risks {
+.timeline {
   display: grid;
   gap: 12px;
 }
 
-.milestone,
-.risk {
+.milestone {
   display: grid;
   gap: 6px;
   padding: 12px;
@@ -620,13 +618,11 @@ th {
   background: var(--surface-soft);
 }
 
-.milestone strong,
-.risk strong {
+.milestone strong {
   overflow-wrap: anywhere;
 }
 
-.milestone span,
-.risk span {
+.milestone span {
   color: var(--muted);
   font-size: 13px;
   line-height: 1.5;

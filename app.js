@@ -137,7 +137,6 @@ const els = {
   board: document.querySelector("#board"),
   taskTable: document.querySelector("#taskTable"),
   timeline: document.querySelector("#timeline"),
-  risks: document.querySelector("#risks"),
   searchInput: document.querySelector("#searchInput"),
   priorityFilter: document.querySelector("#priorityFilter"),
   newTaskBtn: document.querySelector("#newTaskBtn"),
@@ -240,7 +239,6 @@ function render() {
   renderTable();
   renderViewTabs();
   renderTimeline();
-  renderRisks();
   persist();
 }
 
@@ -293,14 +291,14 @@ function renderMetrics() {
   const project = getActiveProject();
   const tasks = getProjectTasks(project.id);
   const overdue = tasks.filter((task) => task.status !== "完成" && daysUntil(task.dueDate) < 0).length;
-  const dueSoon = tasks.filter((task) => task.status !== "完成" && daysUntil(task.dueDate) <= 7 && daysUntil(task.dueDate) >= 0).length;
+  const dueSoon = tasks.filter((task) => task.status !== "完成" && daysUntil(task.dueDate) <= 3 && daysUntil(task.dueDate) >= 0).length;
   const spendRate = project.budget ? Math.round((project.spent / project.budget) * 100) : 0;
 
   els.pageTitle.textContent = project.name;
   els.metrics.innerHTML = [
     ["完成度", `${completionRate(tasks)}%`],
     ["开放任务", tasks.filter((task) => task.status !== "完成").length],
-    ["7 天内到期", dueSoon],
+    ["3 天内到期", dueSoon],
     ["预算使用", `${spendRate}%`]
   ]
     .map(([label, value]) => `<article class="metric"><span>${label}</span><strong>${value}</strong></article>`)
@@ -435,32 +433,6 @@ function renderTimeline() {
         )
         .join("")
     : '<div class="empty">近期没有未完成节点</div>';
-}
-
-function renderRisks() {
-  const project = getActiveProject();
-  const tasks = getProjectTasks(project.id);
-  const risks = [];
-  const overdue = tasks.filter((task) => task.status !== "完成" && daysUntil(task.dueDate) < 0);
-  const highOpen = tasks.filter((task) => task.priority === "高" && task.status !== "完成");
-  const spendRate = project.budget ? project.spent / project.budget : 0;
-  const rate = completionRate(tasks);
-
-  if (overdue.length) risks.push(["交付延期", `${overdue.length} 个任务已超过计划日期，建议优先处理阻塞原因。`]);
-  if (highOpen.length >= 2) risks.push(["高优先级集中", `${highOpen.length} 个高优先级任务仍未完成，需要确认资源分配。`]);
-  if (spendRate > 0.8 && rate < 70) risks.push(["预算压力", `预算已使用 ${Math.round(spendRate * 100)}%，当前完成度为 ${rate}%。`]);
-  if (!risks.length) risks.push(["运行平稳", "当前项目没有明显的进度、预算或优先级风险。"]);
-
-  els.risks.innerHTML = risks
-    .map(
-      ([title, detail]) => `
-      <div class="risk">
-        <strong>${title}</strong>
-        <span>${detail}</span>
-      </div>
-    `
-    )
-    .join("");
 }
 
 function openTaskDialog(taskId) {
