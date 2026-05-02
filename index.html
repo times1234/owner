@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>澜图项目管理系统</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" aria-label="项目导航">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">LT</div>
+          <div>
+            <strong>澜图 PM</strong>
+            <span>Project Control</span>
+          </div>
+        </div>
+
+        <div class="side-section">
+          <div class="side-title">
+            <span>项目组合</span>
+            <button class="icon-btn" id="newProjectBtn" type="button" title="新建项目" aria-label="新建项目">+</button>
+          </div>
+          <nav class="project-list" id="projectList" aria-label="项目列表"></nav>
+        </div>
+
+        <div class="side-section compact">
+          <div class="side-title">团队负载</div>
+          <div class="workload" id="workload"></div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">项目管理系统</p>
+            <h1 id="pageTitle">项目总览</h1>
+          </div>
+          <div class="top-actions">
+            <label class="search">
+              <span aria-hidden="true">⌕</span>
+              <input id="searchInput" type="search" placeholder="搜索任务、负责人、标签" />
+            </label>
+            <select id="priorityFilter" aria-label="按优先级筛选">
+              <option value="all">全部优先级</option>
+              <option value="高">高优先级</option>
+              <option value="中">中优先级</option>
+              <option value="低">低优先级</option>
+            </select>
+            <button class="secondary" id="exportBtn" type="button">导出数据</button>
+            <button class="primary" id="newTaskBtn" type="button">新建任务</button>
+          </div>
+        </header>
+
+        <section class="metrics" id="metrics" aria-label="关键指标"></section>
+
+        <section class="project-hero" id="projectHero"></section>
+
+        <section class="content-grid">
+          <div class="board-wrap">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">任务看板</p>
+                <h2>交付流</h2>
+              </div>
+              <div class="segmented" role="tablist" aria-label="视图切换">
+                <button class="active" type="button" data-view="board">看板</button>
+                <button type="button" data-view="table">列表</button>
+              </div>
+            </div>
+            <div class="board" id="board"></div>
+            <div class="task-table hidden" id="taskTable"></div>
+          </div>
+
+          <aside class="insights" aria-label="项目洞察">
+            <div class="panel">
+              <div class="section-head tight">
+                <div>
+                  <p class="eyebrow">里程碑</p>
+                  <h2>近期节点</h2>
+                </div>
+              </div>
+              <div class="timeline" id="timeline"></div>
+            </div>
+
+            <div class="panel">
+              <div class="section-head tight">
+                <div>
+                  <p class="eyebrow">风险</p>
+                  <h2>关注事项</h2>
+                </div>
+              </div>
+              <div class="risks" id="risks"></div>
+            </div>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="projectDialog">
+      <form method="dialog" class="modal" id="projectForm">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Project</p>
+            <h2>新建项目</h2>
+          </div>
+          <button class="icon-btn" value="cancel" type="button" data-close-project aria-label="关闭">×</button>
+        </div>
+        <label>
+          项目名称
+          <input name="name" required maxlength="32" placeholder="例如：客户成功平台升级" />
+        </label>
+        <label>
+          项目负责人
+          <input name="owner" required maxlength="16" placeholder="负责人姓名" />
+        </label>
+        <div class="form-row">
+          <label>
+            预算
+            <input name="budget" type="number" min="0" step="1000" required placeholder="300000" />
+          </label>
+          <label>
+            截止日期
+            <input name="deadline" type="date" required />
+          </label>
+        </div>
+        <label>
+          项目说明
+          <textarea name="summary" rows="3" maxlength="140" placeholder="写一句项目目标"></textarea>
+        </label>
+        <div class="modal-actions">
+          <button class="secondary" type="button" data-close-project>取消</button>
+          <button class="primary" type="submit">保存项目</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="taskDialog">
+      <form method="dialog" class="modal" id="taskForm">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Task</p>
+            <h2 id="taskDialogTitle">新建任务</h2>
+          </div>
+          <button class="icon-btn" value="cancel" type="button" data-close-task aria-label="关闭">×</button>
+        </div>
+        <input name="id" type="hidden" />
+        <label>
+          任务标题
+          <input name="title" required maxlength="48" placeholder="例如：完成客户旅程地图" />
+        </label>
+        <div class="form-row">
+          <label>
+            项目
+            <select name="projectId" required id="taskProjectSelect"></select>
+          </label>
+          <label>
+            负责人
+            <input name="assignee" required maxlength="16" placeholder="负责人" />
+          </label>
+        </div>
+        <div class="form-row three">
+          <label>
+            状态
+            <select name="status" required>
+              <option value="待办">待办</option>
+              <option value="进行中">进行中</option>
+              <option value="评审">评审</option>
+              <option value="完成">完成</option>
+            </select>
+          </label>
+          <label>
+            优先级
+            <select name="priority" required>
+              <option value="高">高</option>
+              <option value="中">中</option>
+              <option value="低">低</option>
+            </select>
+          </label>
+          <label>
+            截止日期
+            <input name="dueDate" type="date" required />
+          </label>
+        </div>
+        <label>
+          标签
+          <input name="tags" maxlength="40" placeholder="用逗号分隔，例如：设计,需求" />
+        </label>
+        <label>
+          说明
+          <textarea name="description" rows="3" maxlength="180" placeholder="补充上下文或验收标准"></textarea>
+        </label>
+        <div class="modal-actions split">
+          <button class="danger ghost" type="button" id="deleteTaskBtn">删除</button>
+          <div>
+            <button class="secondary" type="button" data-close-task>取消</button>
+            <button class="primary" type="submit">保存任务</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
